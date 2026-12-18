@@ -472,7 +472,7 @@ def create_app() -> FastAPI:
             "features": features_stats,
             "ingestion": {
                 "sources": sources,
-                "total_records": int(sum(s["records_ingested"] for s in sources)),
+                "total_records": sum(int(r.records_ingested or 0) for r in rows),
             },
             "models": {
                 "manifest_version": manifest_version,
