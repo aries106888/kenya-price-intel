@@ -29,6 +29,7 @@ from src.db.models import AnomalyEvent, PipelineHealth
 from src.db.session import SessionLocal, get_db, init_db
 from src.features.build_features import FEATURE_COLUMNS
 from src.features.clean import load_commodity_config
+from src.learning.autonomy import validate_forecast_output
 from src.models.artifacts import verify_and_load_booster, verify_manifest
 from src.security.auth import verify_api_key
 from src.security.middleware import SecurityHeadersMiddleware, SlidingWindowRateLimiter
@@ -192,12 +193,24 @@ def create_app() -> FastAPI:
             f"{comm_norm}_h{horizon}_q90", manifest_path=MANIFEST_PATH
         )
 
+        curr = float(latest_row["price_kes_kg"].iloc[0])
         pred_p50 = float(p50_model.predict(X)[0])
         pred_q10 = float(q10_model.predict(X)[0])
         pred_q90 = float(q90_model.predict(X)[0])
+
+        # Unsupervised output guard: reject bad model output and fall back to safe values
+        fallback_used = False
+        if not validate_forecast_output(pred_p50, curr)[0]:
+            pred_p50 = curr
+            fallback_used = True
+        if not validate_forecast_output(pred_q10, curr)[0]:
+            pred_q10 = pred_p50
+            fallback_used = True
+        if not validate_forecast_output(pred_q90, curr)[0]:
+            pred_q90 = pred_p50
+            fallback_used = True
         low_b, high_b = min(pred_q10, pred_p50, pred_q90), max(pred_q10, pred_p50, pred_q90)
 
-        curr = float(latest_row["price_kes_kg"].iloc[0])
         pct = ((pred_p50 - curr) / curr * 100.0) if curr > 0 else 0.0
         mkt_name = str(latest_row["market"].iloc[0])
         if pct >= 3.0:
@@ -227,7 +240,7 @@ def create_app() -> FastAPI:
             interval_q10_kes_kg=round(low_b, 2),
             interval_q90_kes_kg=round(high_b, 2),
             trend=trend,
-            recommendation=rec,
+            recommendation=rec + (" (Safe fallback applied.)" if fallback_used else ""),
             model_version=version,
             data_stale_days=_compute_stale_days(df),
         )
@@ -357,6 +370,131 @@ def create_app() -> FastAPI:
         elif not sources:
             overall = "not_initialized"
         return PipelineStatusResponse(overall_status=overall, sources=sources)
+
+    @app.get("/ml/telemetry", dependencies=[Depends(rate_limit_check)])
+    def ml_telemetry() -> dict[str, object]:
+        import json
+
+        telemetry_file = Path("reports/ml_telemetry.json")
+        if not telemetry_file.is_file():
+            raise HTTPException(
+                status_code=404,
+                detail="ML telemetry not generated yet. Run self-improvement cycle first.",
+            )
+        data: dict[str, object] = json.loads(telemetry_file.read_text(encoding="utf-8"))
+        return data
+
+    @app.get(
+        "/architecture/stats",
+        dependencies=[Depends(rate_limit_check)],
+    )
+    def architecture_stats(db: Session = Depends(get_db)) -> dict[str, object]:  # noqa: B008
+        import json
+
+        df = _load_features_df()
+        features_stats: dict[str, object] = {"rows": 0, "columns": 0, "commodities": {}}
+        if not df.empty:
+            features_stats = {
+                "rows": int(len(df)),
+                "columns": int(len(df.columns)),
+                "first_week": str(pd.to_datetime(df["week_start"], errors="coerce").min())[:10],
+                "last_week": str(pd.to_datetime(df["week_start"], errors="coerce").max())[:10],
+                "commodities": {str(k): int(v) for k, v in df["commodity"].value_counts().items()},
+                "feature_count": int(len(FEATURE_COLUMNS)),
+            }
+
+        raw_weekly = Path("data/processed/weekly_prices.csv")
+        quarantined = Path("data/processed/quarantined_prices.csv")
+        features_stats["weekly_price_rows"] = (
+            max(0, len(raw_weekly.read_text(encoding="utf-8").splitlines()) - 1)
+            if raw_weekly.is_file()
+            else 0
+        )
+        features_stats["quarantined_rows"] = (
+            max(0, len(quarantined.read_text(encoding="utf-8").splitlines()) - 1)
+            if quarantined.is_file()
+            else 0
+        )
+
+        rows = db.query(PipelineHealth).order_by(PipelineHealth.source).all()
+        sources = [
+            {
+                "source": r.source,
+                "status": r.status,
+                "records_ingested": int(r.records_ingested or 0),
+                "last_success_at": str(r.last_success_at) if r.last_success_at else None,
+                "stale_days": int(r.stale_days or 0),
+            }
+            for r in rows
+        ]
+
+        manifest_version = None
+        artifacts: dict[str, dict[str, object]] = {}
+        artifact_bytes = 0
+        if MANIFEST_PATH.is_file():
+            try:
+                manifest = verify_manifest(MANIFEST_PATH)
+                manifest_version = str(manifest.get("version"))
+                for name, info in (manifest.get("artifacts") or {}).items():
+                    path = Path(info.get("path", ""))
+                    size = path.stat().st_size if path.is_file() else 0
+                    artifact_bytes += size
+                    artifacts[str(name)] = {
+                        "path": str(info.get("path")),
+                        "bytes": int(size),
+                        "verified": True,
+                    }
+            except Exception:
+                manifest_version = "unverified"
+
+        models: list[dict[str, object]] = []
+        for key, info in sorted(artifacts.items()):
+            parts = key.split("_")
+            if len(parts) == 3 and parts[1].startswith("h"):
+                models.append(
+                    {
+                        "name": key,
+                        "commodity": parts[0],
+                        "horizon": int(parts[1][1:]),
+                        "quantile": parts[2],
+                        "bytes": info["bytes"],
+                    }
+                )
+
+        telemetry: dict[str, object] = {}
+        telemetry_file = Path("reports/ml_telemetry.json")
+        if telemetry_file.is_file():
+            telemetry = json.loads(telemetry_file.read_text(encoding="utf-8"))
+            telemetry.pop("commodities", None)
+
+        return {
+            "generated_at": datetime.now(UTC).isoformat(),
+            "features": features_stats,
+            "ingestion": {
+                "sources": sources,
+                "total_records": int(sum(s["records_ingested"] for s in sources)),
+            },
+            "models": {
+                "manifest_version": manifest_version,
+                "total_artifacts": len(artifacts),
+                "total_bytes": int(artifact_bytes),
+                "items": models,
+            },
+            "self_improve": telemetry,
+            "runtime": {
+                "environment": os.environ.get("APP_ENV", "development"),
+                "data_stale_days": _compute_stale_days(df),
+            },
+        }
+
+    @app.get("/architecture")
+    def architecture_view() -> object:
+        from fastapi.responses import HTMLResponse
+
+        html_file = Path("dashboard/architecture.html")
+        if not html_file.is_file():
+            raise HTTPException(status_code=404, detail="Architecture view not found.")
+        return HTMLResponse(content=html_file.read_text(encoding="utf-8"))
 
     return app
 

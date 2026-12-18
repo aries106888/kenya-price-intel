@@ -1,0 +1,485 @@
+{
+  "generated_at": "2026-12-18T20:58:54.013459+00:00",
+  "previous_version": "v1",
+  "active_version": "v1",
+  "eval_window_weeks": 12,
+  "promoted_count": 0,
+  "hold_count": 24,
+  "data_snapshot_sha256": "0de5f38a25ad7842",
+  "commodities": {
+    "beans": {
+      "avg_model_mae": 9.187,
+      "avg_seasonal_mae": 22.466,
+      "beats_seasonal": true,
+      "psi_drift": 0.5093,
+      "drift_detected": true,
+      "drift_reason": "PSI=0.5093 >= 0.25; KS p=0.0 < 0.01",
+      "gate_status": "Champion Held",
+      "promoted_horizons": 0,
+      "horizons": [
+        {
+          "commodity": "beans",
+          "horizon_weeks": 1,
+          "eval_rows": 377,
+          "champion_mae": 8.624,
+          "best_challenger": "shallow_robust",
+          "best_challenger_mae": 11.286,
+          "seasonal_mae": 20.441,
+          "active_mae": 8.624,
+          "gate_status": "challenger_hold",
+          "winner": "champion",
+          "reason": "Rejected: challenger MAE (11.286) does not beat current champion (8.624)."
+        },
+        {
+          "commodity": "beans",
+          "horizon_weeks": 2,
+          "eval_rows": 358,
+          "champion_mae": 9.336,
+          "best_challenger": "shallow_robust",
+          "best_challenger_mae": 13.724,
+          "seasonal_mae": 21.634,
+          "active_mae": 9.336,
+          "gate_status": "challenger_hold",
+          "winner": "champion",
+          "reason": "Rejected: challenger MAE (13.724) does not beat current champion (9.336)."
+        },
+        {
+          "commodity": "beans",
+          "horizon_weeks": 3,
+          "eval_rows": 346,
+          "champion_mae": 9.192,
+          "best_challenger": "shallow_robust",
+          "best_challenger_mae": 14.877,
+          "seasonal_mae": 21.639,
+          "active_mae": 9.192,
+          "gate_status": "challenger_hold",
+          "winner": "champion",
+          "reason": "Rejected: challenger MAE (14.877) does not beat current champion (9.192)."
+        },
+        {
+          "commodity": "beans",
+          "horizon_weeks": 4,
+          "eval_rows": 339,
+          "champion_mae": 9.322,
+          "best_challenger": "shallow_robust",
+          "best_challenger_mae": 16.209,
+          "seasonal_mae": 22.208,
+          "active_mae": 9.322,
+          "gate_status": "challenger_hold",
+          "winner": "champion",
+          "reason": "Rejected: challenger MAE (16.209) does not beat current champion (9.322)."
+        },
+        {
+          "commodity": "beans",
+          "horizon_weeks": 5,
+          "eval_rows": 334,
+          "champion_mae": 9.504,
+          "best_challenger": "shallow_robust",
+          "best_challenger_mae": 17.484,
+          "seasonal_mae": 23.162,
+          "active_mae": 9.504,
+          "gate_status": "challenger_hold",
+          "winner": "champion",
+          "reason": "Rejected: challenger MAE (17.484) does not beat current champion (9.504)."
+        },
+        {
+          "commodity": "beans",
+          "horizon_weeks": 6,
+          "eval_rows": 330,
+          "champion_mae": 9.617,
+          "best_challenger": "shallow_robust",
+          "best_challenger_mae": 17.91,
+          "seasonal_mae": 23.682,
+          "active_mae": 9.617,
+          "gate_status": "challenger_hold",
+          "winner": "champion",
+          "reason": "Rejected: challenger MAE (17.910) does not beat current champion (9.617)."
+        },
+        {
+          "commodity": "beans",
+          "horizon_weeks": 7,
+          "eval_rows": 326,
+          "champion_mae": 9.02,
+          "best_challenger": "reg_l1l2",
+          "best_challenger_mae": 18.371,
+          "seasonal_mae": 23.467,
+          "active_mae": 9.02,
+          "gate_status": "challenger_hold",
+          "winner": "champion",
+          "reason": "Rejected: challenger MAE (18.371) does not beat current champion (9.020)."
+        },
+        {
+          "commodity": "beans",
+          "horizon_weeks": 8,
+          "eval_rows": 319,
+          "champion_mae": 8.88,
+          "best_challenger": "reg_l1l2",
+          "best_challenger_mae": 18.979,
+          "seasonal_mae": 23.495,
+          "active_mae": 8.88,
+          "gate_status": "challenger_hold",
+          "winner": "champion",
+          "reason": "Rejected: challenger MAE (18.979) does not beat current champion (8.880)."
+        }
+      ],
+      "top_features_h4": [
+        {
+          "feature": "roll_mean_4",
+          "weight": 0.58
+        },
+        {
+          "feature": "roll_mean_12",
+          "weight": 0.0861
+        },
+        {
+          "feature": "county_code",
+          "weight": 0.0455
+        },
+        {
+          "feature": "market_code",
+          "weight": 0.0361
+        },
+        {
+          "feature": "week_of_year",
+          "weight": 0.0337
+        },
+        {
+          "feature": "pct_change_4w",
+          "weight": 0.0324
+        },
+        {
+          "feature": "lag_1",
+          "weight": 0.0275
+        },
+        {
+          "feature": "roll_std_12",
+          "weight": 0.027
+        },
+        {
+          "feature": "lag_8",
+          "weight": 0.0234
+        },
+        {
+          "feature": "roll_std_4",
+          "weight": 0.0183
+        }
+      ]
+    },
+    "maize": {
+      "avg_model_mae": 2.481,
+      "avg_seasonal_mae": 9.026,
+      "beats_seasonal": true,
+      "psi_drift": 0.1966,
+      "drift_detected": true,
+      "drift_reason": "KS p=0.00348 < 0.01",
+      "gate_status": "Champion Held",
+      "promoted_horizons": 0,
+      "horizons": [
+        {
+          "commodity": "maize",
+          "horizon_weeks": 1,
+          "eval_rows": 383,
+          "champion_mae": 2.414,
+          "best_challenger": "shallow_robust",
+          "best_challenger_mae": 4.449,
+          "seasonal_mae": 7.85,
+          "active_mae": 2.414,
+          "gate_status": "challenger_hold",
+          "winner": "champion",
+          "reason": "Rejected: challenger MAE (4.449) does not beat current champion (2.414)."
+        },
+        {
+          "commodity": "maize",
+          "horizon_weeks": 2,
+          "eval_rows": 363,
+          "champion_mae": 2.673,
+          "best_challenger": "shallow_robust",
+          "best_challenger_mae": 5.343,
+          "seasonal_mae": 8.578,
+          "active_mae": 2.673,
+          "gate_status": "challenger_hold",
+          "winner": "champion",
+          "reason": "Rejected: challenger MAE (5.343) does not beat current champion (2.673)."
+        },
+        {
+          "commodity": "maize",
+          "horizon_weeks": 3,
+          "eval_rows": 347,
+          "champion_mae": 2.34,
+          "best_challenger": "shallow_robust",
+          "best_challenger_mae": 5.611,
+          "seasonal_mae": 8.574,
+          "active_mae": 2.34,
+          "gate_status": "challenger_hold",
+          "winner": "champion",
+          "reason": "Rejected: challenger MAE (5.611) does not beat current champion (2.340)."
+        },
+        {
+          "commodity": "maize",
+          "horizon_weeks": 4,
+          "eval_rows": 339,
+          "champion_mae": 2.208,
+          "best_challenger": "recency_weighted",
+          "best_challenger_mae": 5.802,
+          "seasonal_mae": 8.415,
+          "active_mae": 2.208,
+          "gate_status": "challenger_hold",
+          "winner": "champion",
+          "reason": "Rejected: challenger MAE (5.802) does not beat current champion (2.208)."
+        },
+        {
+          "commodity": "maize",
+          "horizon_weeks": 5,
+          "eval_rows": 331,
+          "champion_mae": 2.389,
+          "best_challenger": "recency_weighted",
+          "best_challenger_mae": 6.062,
+          "seasonal_mae": 8.995,
+          "active_mae": 2.389,
+          "gate_status": "challenger_hold",
+          "winner": "champion",
+          "reason": "Rejected: challenger MAE (6.062) does not beat current champion (2.389)."
+        },
+        {
+          "commodity": "maize",
+          "horizon_weeks": 6,
+          "eval_rows": 324,
+          "champion_mae": 2.553,
+          "best_challenger": "shallow_robust",
+          "best_challenger_mae": 6.668,
+          "seasonal_mae": 9.649,
+          "active_mae": 2.553,
+          "gate_status": "challenger_hold",
+          "winner": "champion",
+          "reason": "Rejected: challenger MAE (6.668) does not beat current champion (2.553)."
+        },
+        {
+          "commodity": "maize",
+          "horizon_weeks": 7,
+          "eval_rows": 319,
+          "champion_mae": 2.655,
+          "best_challenger": "shallow_robust",
+          "best_challenger_mae": 6.771,
+          "seasonal_mae": 10.173,
+          "active_mae": 2.655,
+          "gate_status": "challenger_hold",
+          "winner": "champion",
+          "reason": "Rejected: challenger MAE (6.771) does not beat current champion (2.655)."
+        },
+        {
+          "commodity": "maize",
+          "horizon_weeks": 8,
+          "eval_rows": 315,
+          "champion_mae": 2.619,
+          "best_challenger": "reg_l1l2",
+          "best_challenger_mae": 6.357,
+          "seasonal_mae": 9.973,
+          "active_mae": 2.619,
+          "gate_status": "challenger_hold",
+          "winner": "champion",
+          "reason": "Rejected: challenger MAE (6.357) does not beat current champion (2.619)."
+        }
+      ],
+      "top_features_h4": [
+        {
+          "feature": "roll_mean_4",
+          "weight": 0.3016
+        },
+        {
+          "feature": "roll_mean_12",
+          "weight": 0.2454
+        },
+        {
+          "feature": "week_of_year",
+          "weight": 0.0538
+        },
+        {
+          "feature": "market_code",
+          "weight": 0.0535
+        },
+        {
+          "feature": "roll_std_12",
+          "weight": 0.0498
+        },
+        {
+          "feature": "lag_8",
+          "weight": 0.047
+        },
+        {
+          "feature": "roll_std_4",
+          "weight": 0.0318
+        },
+        {
+          "feature": "lag_1",
+          "weight": 0.0307
+        },
+        {
+          "feature": "pct_change_4w",
+          "weight": 0.0277
+        },
+        {
+          "feature": "rain_sum_4w",
+          "weight": 0.0261
+        }
+      ]
+    },
+    "potatoes": {
+      "avg_model_mae": 7.173,
+      "avg_seasonal_mae": 20.226,
+      "beats_seasonal": true,
+      "psi_drift": 0.5573,
+      "drift_detected": true,
+      "drift_reason": "PSI=0.5573 >= 0.25; KS p=0.0 < 0.01",
+      "gate_status": "Champion Held",
+      "promoted_horizons": 0,
+      "horizons": [
+        {
+          "commodity": "potatoes",
+          "horizon_weeks": 1,
+          "eval_rows": 369,
+          "champion_mae": 6.027,
+          "best_challenger": "shallow_robust",
+          "best_challenger_mae": 8.537,
+          "seasonal_mae": 15.775,
+          "active_mae": 6.027,
+          "gate_status": "challenger_hold",
+          "winner": "champion",
+          "reason": "Rejected: challenger MAE (8.537) does not beat current champion (6.027)."
+        },
+        {
+          "commodity": "potatoes",
+          "horizon_weeks": 2,
+          "eval_rows": 352,
+          "champion_mae": 7.209,
+          "best_challenger": "shallow_robust",
+          "best_challenger_mae": 11.059,
+          "seasonal_mae": 18.024,
+          "active_mae": 7.209,
+          "gate_status": "challenger_hold",
+          "winner": "champion",
+          "reason": "Rejected: challenger MAE (11.059) does not beat current champion (7.209)."
+        },
+        {
+          "commodity": "potatoes",
+          "horizon_weeks": 3,
+          "eval_rows": 340,
+          "champion_mae": 7.538,
+          "best_challenger": "reg_l1l2",
+          "best_challenger_mae": 12.617,
+          "seasonal_mae": 19.263,
+          "active_mae": 7.538,
+          "gate_status": "challenger_hold",
+          "winner": "champion",
+          "reason": "Rejected: challenger MAE (12.617) does not beat current champion (7.538)."
+        },
+        {
+          "commodity": "potatoes",
+          "horizon_weeks": 4,
+          "eval_rows": 334,
+          "champion_mae": 7.064,
+          "best_challenger": "shallow_robust",
+          "best_challenger_mae": 13.584,
+          "seasonal_mae": 20.442,
+          "active_mae": 7.064,
+          "gate_status": "challenger_hold",
+          "winner": "champion",
+          "reason": "Rejected: challenger MAE (13.584) does not beat current champion (7.064)."
+        },
+        {
+          "commodity": "potatoes",
+          "horizon_weeks": 5,
+          "eval_rows": 328,
+          "champion_mae": 7.44,
+          "best_challenger": "recency_weighted",
+          "best_challenger_mae": 15.321,
+          "seasonal_mae": 21.785,
+          "active_mae": 7.44,
+          "gate_status": "challenger_hold",
+          "winner": "champion",
+          "reason": "Rejected: challenger MAE (15.321) does not beat current champion (7.440)."
+        },
+        {
+          "commodity": "potatoes",
+          "horizon_weeks": 6,
+          "eval_rows": 318,
+          "champion_mae": 7.596,
+          "best_challenger": "shallow_robust",
+          "best_challenger_mae": 15.475,
+          "seasonal_mae": 21.792,
+          "active_mae": 7.596,
+          "gate_status": "challenger_hold",
+          "winner": "champion",
+          "reason": "Rejected: challenger MAE (15.475) does not beat current champion (7.596)."
+        },
+        {
+          "commodity": "potatoes",
+          "horizon_weeks": 7,
+          "eval_rows": 312,
+          "champion_mae": 7.31,
+          "best_challenger": "shallow_robust",
+          "best_challenger_mae": 15.61,
+          "seasonal_mae": 21.884,
+          "active_mae": 7.31,
+          "gate_status": "challenger_hold",
+          "winner": "champion",
+          "reason": "Rejected: challenger MAE (15.610) does not beat current champion (7.310)."
+        },
+        {
+          "commodity": "potatoes",
+          "horizon_weeks": 8,
+          "eval_rows": 309,
+          "champion_mae": 7.197,
+          "best_challenger": "recency_weighted",
+          "best_challenger_mae": 16.5,
+          "seasonal_mae": 22.84,
+          "active_mae": 7.197,
+          "gate_status": "challenger_hold",
+          "winner": "champion",
+          "reason": "Rejected: challenger MAE (16.500) does not beat current champion (7.197)."
+        }
+      ],
+      "top_features_h4": [
+        {
+          "feature": "roll_mean_4",
+          "weight": 0.415
+        },
+        {
+          "feature": "roll_mean_12",
+          "weight": 0.1466
+        },
+        {
+          "feature": "week_of_year",
+          "weight": 0.0824
+        },
+        {
+          "feature": "market_code",
+          "weight": 0.0493
+        },
+        {
+          "feature": "roll_std_12",
+          "weight": 0.0413
+        },
+        {
+          "feature": "county_code",
+          "weight": 0.0363
+        },
+        {
+          "feature": "temp_mean_4w",
+          "weight": 0.0349
+        },
+        {
+          "feature": "lag_8",
+          "weight": 0.0304
+        },
+        {
+          "feature": "pct_change_4w",
+          "weight": 0.0278
+        },
+        {
+          "feature": "roll_std_4",
+          "weight": 0.0234
+        }
+      ]
+    }
+  }
+}

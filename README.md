@@ -74,6 +74,7 @@ docker compose up --build -d
 - **Incident response & ODPC 72-hour breach procedure**: see [docs/incident_response.md](docs/incident_response.md).
 
 ## Compliance & Limitations
+- ML design and working agreement: [docs/ML_DESIGN.md](docs/ML_DESIGN.md)
 - Threat model: [docs/threat_model.md](docs/threat_model.md)
 - Security report: [docs/security_report.md](docs/security_report.md)
 - Privacy policy (EN/SW, Kenya DPA 2019): [docs/privacy.md](docs/privacy.md)

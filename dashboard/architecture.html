@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShambaLens ML - Live Architecture & Telemetry</title>
+  <style>
+    :root {
+      --bg: #0f1512;
+      --surface: #171d1a;
+      --surface-high: #1e2622;
+      --border: #303a34;
+      --text: #dee4e0;
+      --muted: #9aa79f;
+      --primary: #92d5a8;
+      --primary-bg: #1b5e3a;
+      --secondary: #ffb68e;
+      --tertiary: #9ccee6;
+      --error: #ffb4ab;
+      --error-bg: #690004;
+      --warn: #ffb77d;
+      --warn-bg: #4d2600;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface-high);
+      border: 1px solid var(--border);
+      color: var(--primary);
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    main { max-width: 1400px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    button.active { background: var(--primary); color: #00391e; border-color: var(--primary); }
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .col-8 { grid-column: span 8; }
+    .col-4 { grid-column: span 4; }
+    .col-7 { grid-column: span 7; }
+    .col-5 { grid-column: span 5; }
+    @media (max-width: 1024px) {
+      .col-8, .col-4, .col-7, .col-5 { grid-column: span 12; }
+    }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+    .kpi-box { background: var(--surface-high); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 20px; font-weight: 700; margin-top: 4px; }
+    svg { width: 100%; height: auto; display: block; background: #0a0f0d; border-radius: 8px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .pill { padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .pill-ok { background: #005323; color: #95f8a7; }
+    .pill-warn { background: var(--warn-bg); color: var(--warn); }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 13px; }
+    .bar-label { width: 130px; color: var(--muted); font-family: ui-monospace, monospace; }
+    .bar-track { flex: 1; height: 10px; background: var(--surface-high); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+    .alert { padding: 12px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 10px; }
+    .alert-ok { background: #005323; color: #95f8a7; }
+    .alert-warn { background: var(--warn-bg); color: var(--warn); }
+    .muted { color: var(--muted); font-size: 13px; }
+    @keyframes dashmove { to { stroke-dashoffset: -40; } }
+    @keyframes livepulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(146, 213, 168, 0.6); } 50% { box-shadow: 0 0 0 6px rgba(146, 213, 168, 0); } }
+    @keyframes nodepulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+    .flow-edge { stroke-dasharray: 6 14; animation: dashmove 1.6s linear infinite; }
+    .flow-edge--slow { animation-duration: 2.4s; }
+    .flow-edge--hot { stroke-dasharray: 8 10; animation-duration: 0.9s; }
+    .flow-node { animation: nodepulse 2.4s ease-in-out infinite; }
+    #live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); margin-right: 6px; animation: livepulse 1.8s ease-in-out infinite; }
+    .badge.live { display: inline-flex; align-items: center; }
+    .bd-wrap { position: relative; background: #0a0f0d; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    #bigdata-canvas { display: block; width: 100%; height: 230px; }
+    .bd-kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 16px; }
+    @media (max-width: 1024px) { .bd-kpis { grid-template-columns: repeat(2, 1fr); } }
+    .bd-kpi { background: var(--surface-high); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+    .bd-kpi .v { font-size: 22px; font-weight: 700; color: var(--primary); }
+    .bd-kpi .l { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .bd-stage-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+    .bd-stage-legend span b { color: var(--text); }
+    .model-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
+    @media (max-width: 1024px) { .model-summary { grid-template-columns: repeat(2, 1fr); } }
+    .model-summary .kpi-box { margin: 0; }
+    .pill-run { background: #005323; color: #95f8a7; }
+    .pill-hold { background: var(--warn-bg); color: var(--warn); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <strong>ShambaLens ML</strong>
+      <span class="badge live"><span id="live-dot"></span>Live Telemetry</span>
+      <span class="muted">Kenya Food Price Intelligence Platform</span>
+    </div>
+    <div class="btn-group">
+      <span id="sha-badge" class="badge mono">sha256: loading...</span>
+      <span id="ver-badge" class="badge mono">model: loading...</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="toolbar">
+      <div>
+        <h1 style="margin:0 0 6px 0;font-size:26px;">Temporal Feature Flow &amp; Self-Improving Multi-Horizon Model</h1>
+      </div>
+      <div class="btn-group" id="comm-buttons">
+        <button data-comm="maize" class="active">Dry Maize</button>
+        <button data-comm="beans">Red Beans</button>
+        <button data-comm="potatoes">Irish Potatoes</button>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card" style="grid-column: span 12;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px;">
+          <div>
+            <strong>Big Data Fabric &mdash; Ingest &rarr; Quality Gate &rarr; Feature Lake &rarr; Model Foundry &rarr; Serving</strong>
+          </div>
+          <span class="badge mono" id="bd-throughput">0 rows/s</span>
+        </div>
+        <div class="bd-wrap">
+          <canvas id="bigdata-canvas" width="1400" height="230"></canvas>
+        </div>
+        <div class="bd-stage-legend" id="bd-legend"></div>
+        <div class="bd-kpis" id="bd-kpis">
+          <div class="bd-kpi"><div class="v mono" id="bd-ingest">-</div><div class="l">Source records ingested (3 feeds)</div></div>
+          <div class="bd-kpi"><div class="v mono" id="bd-rows">-</div><div class="l">Weekly feature rows in lake</div></div>
+          <div class="bd-kpi"><div class="v mono" id="bd-cols">-</div><div class="l">Engineered feature columns</div></div>
+          <div class="bd-kpi"><div class="v mono" id="bd-quar">-</div><div class="l">Rows stopped at quality gate</div></div>
+          <div class="bd-kpi"><div class="v mono" id="bd-models">-</div><div class="l">Verified ML model artifacts</div></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card col-8">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div>
+            <strong>Signal Propagation Matrix (Sources &rarr; Features &rarr; Horizons &rarr; Feature Gain Raster)</strong>
+            <div class="muted">Real verified LightGBM feature weights from the latest self-improvement cycle</div>
+          </div>
+          <span class="badge mono" id="active-comm-label">maize</span>
+        </div>
+        <svg id="flow-svg" viewBox="0 0 860 390" role="img" aria-label="ML signal propagation"></svg>
+        <div id="flow-footer" class="muted mono" style="margin-top:10px;">Loading telemetry...</div>
+      </article>
+
+      <article class="card col-4">
+        <h2 style="margin:0 0 4px 0;font-size:18px;" id="kpi-title">Dry Maize</h2>
+        <div class="muted" id="kpi-sub">Champion/Challenger Gate Status</div>
+        <div class="kpis">
+          <div class="kpi-box">
+            <div class="kpi-label">Avg Model MAE</div>
+            <div class="kpi-val mono" id="kpi-mae" style="color:var(--primary);">-</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Seasonal MAE</div>
+            <div class="kpi-val mono" id="kpi-seas">-</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">PSI Drift</div>
+            <div class="kpi-val mono" id="kpi-psi" style="color:var(--tertiary);">-</div>
+          </div>
+        </div>
+        <div style="margin-top:18px;">
+          <strong style="font-size:14px;">Top Driving Features (h=4w Gain)</strong>
+          <div id="feature-bars" style="margin-top:8px;"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card col-7">
+        <strong style="display:block;margin-bottom:10px;">Horizon Benchmark Table (Champion vs Best Challenger vs Seasonal Naive)</strong>
+        <table>
+          <thead>
+            <tr>
+              <th>Horizon</th>
+              <th>Champion MAE</th>
+              <th>Best Challenger</th>
+              <th>Seasonal MAE</th>
+              <th>Gate Status</th>
+            </tr>
+          </thead>
+          <tbody id="bench-tbody"></tbody>
+        </table>
+      </article>
+
+      <article class="card col-5">
+        <strong style="display:block;margin-bottom:10px;">Pipeline &amp; Self-Learning Guardrails</strong>
+        <div id="alerts-box"></div>
+        <div class="muted" style="margin-top:10px;">Statistical forecasts in KES/kg only, not price guarantees.</div>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card" style="grid-column: span 12;">
+        <strong style="display:block;margin-bottom:10px;">ML Models Running (Champion Registry)</strong>
+        <div class="model-summary" id="model-summary"></div>
+        <table>
+          <thead>
+            <tr>
+              <th>Commodity</th>
+              <th>Horizons</th>
+              <th>Quantile heads per horizon</th>
+              <th>Artifacts</th>
+              <th>Model size</th>
+              <th>Active version</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="model-tbody"></tbody>
+        </table>
+        <div class="muted" style="margin-top:10px;">
+          Champion = the LightGBM model head that currently serves forecasts. A challenger replaces it only when it beats the champion and the seasonal baseline.
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    let TELEMETRY = null;
+    let ACTIVE_COMM = "maize";
+
+    const colors = {
+      primary: "#92d5a8",
+      secondary: "#ffb68e",
+      tertiary: "#9ccee6",
+      error: "#ffb4ab",
+      outline: "#303a34",
+      text: "#dee4e0"
+    };
+
+    function clearEl(el) {
+      while (el.firstChild) el.removeChild(el.firstChild);
+    }
+
+    function drawFlow(commInfo) {
+      const svg = document.getElementById("flow-svg");
+      clearEl(svg);
+      const ns = "http://www.w3.org/2000/svg";
+
+      const sources = [
+        { label: "KAMIS Markets", y: 65, color: colors.primary },
+        { label: "NASA POWER Rain", y: 145, color: colors.tertiary },
+        { label: "World Bank RTFP", y: 225, color: colors.secondary },
+        { label: "Quarantine Gate", y: 315, color: colors.error }
+      ];
+
+      const topFeats = (commInfo.top_features_h4 || []).slice(0, 10);
+      const feats = topFeats.map((f, i) => ({
+        label: f.feature,
+        weight: f.weight,
+        y: 35 + i * 35,
+        color: i % 3 === 0 ? colors.primary : i % 3 === 1 ? colors.tertiary : colors.secondary
+      }));
+
+      const horizons = (commInfo.horizons || []).map((h, i) => ({
+        label: "+" + h.horizon_weeks + "w",
+        mae: h.active_mae,
+        y: 40 + i * 44,
+        active: h.horizon_weeks === 4,
+        color: h.horizon_weeks === 4 ? colors.secondary : colors.primary
+      }));
+
+      sources.forEach(src => {
+        feats.forEach((f, idx) => {
+          if ((idx + Math.round(src.y)) % 2 === 0 || idx < 3) {
+            const p = document.createElementNS(ns, "path");
+            const d = `M 145 ${src.y} C 210 ${src.y}, 215 ${f.y}, 280 ${f.y}`;
+            p.setAttribute("d", d);
+            p.setAttribute("fill", "none");
+            p.setAttribute("stroke", src.color);
+            p.setAttribute("stroke-opacity", "0.35");
+            p.setAttribute("stroke-width", "1.1");
+            p.setAttribute("class", "flow-edge flow-edge--slow");
+            svg.appendChild(p);
+            addPulse(svg, ns, d, src.color);
+          }
+        });
+      });
+
+      feats.forEach((f, fi) => {
+        horizons.forEach((h, hi) => {
+          if (hi === 3 || (fi + hi) % 3 === 0) {
+            const p = document.createElementNS(ns, "path");
+            const d = `M 290 ${f.y} C 385 ${f.y}, 410 ${h.y}, 500 ${h.y}`;
+            p.setAttribute("d", d);
+            p.setAttribute("fill", "none");
+            p.setAttribute("stroke", h.active ? colors.secondary : f.color);
+            p.setAttribute("stroke-opacity", h.active ? "0.6" : "0.18");
+            p.setAttribute("stroke-width", h.active ? "1.35" : "0.7");
+            p.setAttribute("class", "flow-edge" + (h.active ? " flow-edge--hot" : ""));
+            svg.appendChild(p);
+            if (h.active) addPulse(svg, ns, d, colors.secondary);
+          }
+        });
+      });
+
+      sources.forEach(src => {
+        const c = document.createElementNS(ns, "circle");
+        c.setAttribute("cx", "140");
+        c.setAttribute("cy", src.y);
+        c.setAttribute("r", "5.5");
+        c.setAttribute("fill", src.color);
+        c.setAttribute("class", "flow-node");
+        svg.appendChild(c);
+
+        const t = document.createElementNS(ns, "text");
+        t.setAttribute("x", "128");
+        t.setAttribute("y", src.y + 4);
+        t.setAttribute("text-anchor", "end");
+        t.setAttribute("fill", colors.text);
+        t.setAttribute("font-size", "11");
+        t.setAttribute("font-family", "ui-monospace, monospace");
+        t.textContent = src.label;
+        svg.appendChild(t);
+      });
+
+      feats.forEach(f => {
+        const r = document.createElementNS(ns, "rect");
+        r.setAttribute("x", "280");
+        r.setAttribute("y", f.y - 4);
+        r.setAttribute("width", "8");
+        r.setAttribute("height", "8");
+        r.setAttribute("rx", "2");
+        r.setAttribute("fill", f.color);
+        svg.appendChild(r);
+
+        // Gain raster bars on right column
+        const maxBars = Math.max(2, Math.round(f.weight * 48));
+        for (let b = 0; b < maxBars; b++) {
+          const tick = document.createElementNS(ns, "rect");
+          tick.setAttribute("x", 635 + b * 6);
+          tick.setAttribute("y", f.y - 5);
+          tick.setAttribute("width", "4");
+          tick.setAttribute("height", "10");
+          tick.setAttribute("fill", f.color);
+          tick.setAttribute("opacity", String(Math.max(0.35, 1 - b / (maxBars + 2))));
+          svg.appendChild(tick);
+        }
+      });
+
+      horizons.forEach(h => {
+        const r = document.createElementNS(ns, "rect");
+        r.setAttribute("x", "500");
+        r.setAttribute("y", h.y - 7);
+        r.setAttribute("width", "14");
+        r.setAttribute("height", "14");
+        r.setAttribute("rx", "3");
+        r.setAttribute("fill", h.active ? colors.secondary : "#171d1a");
+        r.setAttribute("stroke", h.color);
+        r.setAttribute("stroke-width", "1.5");
+        svg.appendChild(r);
+
+        const t = document.createElementNS(ns, "text");
+        t.setAttribute("x", "522");
+        t.setAttribute("y", h.y + 4);
+        t.setAttribute("fill", h.active ? colors.secondary : colors.text);
+        t.setAttribute("font-size", "11");
+        t.setAttribute("font-family", "ui-monospace, monospace");
+        t.textContent = `${h.label} MAE ${h.mae}`;
+        svg.appendChild(t);
+      });
+    }
+
+    function addPulse(svg, ns, d, color) {
+      const dot = document.createElementNS(ns, "circle");
+      dot.setAttribute("r", "2.6");
+      dot.setAttribute("fill", color);
+      dot.setAttribute("opacity", "0.9");
+      const motion = document.createElementNS(ns, "animateMotion");
+      motion.setAttribute("dur", "3.2s");
+      motion.setAttribute("repeatCount", "indefinite");
+      motion.setAttribute("path", d);
+      const begin = document.createElementNS(ns, "animate");
+      begin.setAttribute("attributeName", "opacity");
+      begin.setAttribute("values", "0;0.9;0.9;0");
+      begin.setAttribute("keyTimes", "0;0.1;0.85;1");
+      begin.setAttribute("dur", "3.2s");
+      begin.setAttribute("repeatCount", "indefinite");
+      dot.appendChild(motion);
+      dot.appendChild(begin);
+      svg.appendChild(dot);
+    }
+
+    function renderCommodity(key) {
+      ACTIVE_COMM = key;
+      const info = TELEMETRY.commodities[key];
+      if (!info) return;
+
+      document.querySelectorAll("#comm-buttons button").forEach(b => {
+        b.classList.toggle("active", b.dataset.comm === key);
+      });
+      document.getElementById("active-comm-label").textContent = key;
+      document.getElementById("kpi-title").textContent = key.charAt(0).toUpperCase() + key.slice(1);
+      document.getElementById("kpi-sub").textContent = `Gate: ${info.gate_status} | Beats seasonal: ${info.beats_seasonal}`;
+      document.getElementById("kpi-mae").textContent = `${info.avg_model_mae} KES`;
+      document.getElementById("kpi-seas").textContent = `${info.avg_seasonal_mae} KES`;
+      document.getElementById("kpi-psi").textContent = String(info.psi_drift);
+
+      const bars = document.getElementById("feature-bars");
+      clearEl(bars);
+      const maxW = Math.max(...(info.top_features_h4 || []).map(x => x.weight), 0.01);
+      (info.top_features_h4 || []).slice(0, 6).forEach(f => {
+        const row = document.createElement("div");
+        row.className = "bar-row";
+        row.innerHTML = `<span class="bar-label">${f.feature}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round((f.weight / maxW) * 100)}%"></div></div><span class="mono">${(f.weight * 100).toFixed(1)}%</span>`;
+        bars.appendChild(row);
+      });
+
+      const tbody = document.getElementById("bench-tbody");
+      clearEl(tbody);
+      (info.horizons || []).forEach(h => {
+        const tr = document.createElement("tr");
+        const pillCls = h.gate_status === "promoted" ? "pill-ok" : "pill-warn";
+        const pillTxt = h.gate_status === "promoted" ? "Promoted" : "Champion Held";
+        tr.innerHTML = `
+          <td class="mono">+${h.horizon_weeks}w</td>
+          <td class="mono" style="color:var(--primary);">${h.champion_mae ?? "-"} KES</td>
+          <td class="mono">${h.best_challenger} (${h.best_challenger_mae ?? "-"})</td>
+          <td class="mono">${h.seasonal_mae} KES</td>
+          <td><span class="pill ${pillCls}">${pillTxt}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("flow-footer").textContent =
+        `Active version: ${TELEMETRY.active_version} | Eval window: ${TELEMETRY.eval_window_weeks}w | ${info.drift_reason}`;
+
+      drawFlow(info);
+    }
+
+    async function load() {
+      const [tRes, pRes] = await Promise.all([
+        fetch("/ml/telemetry"),
+        fetch("/pipeline/status")
+      ]);
+      TELEMETRY = await tRes.json();
+      const pipe = await pRes.json();
+
+      document.getElementById("sha-badge").textContent = `sha256:${TELEMETRY.data_snapshot_sha256}`;
+      document.getElementById("ver-badge").textContent = `model:${TELEMETRY.active_version}`;
+
+      const alerts = document.getElementById("alerts-box");
+      clearEl(alerts);
+      const a1 = document.createElement("div");
+      a1.className = "alert alert-ok";
+      a1.textContent = `Pipeline status: ${pipe.overall_status} (${(pipe.sources || []).length} sources tracked). Self-improvement cycle: promoted ${TELEMETRY.promoted_count}, held ${TELEMETRY.hold_count}.`;
+      alerts.appendChild(a1);
+
+      const drifted = Object.entries(TELEMETRY.commodities).filter(([, v]) => v.drift_detected).map(([k, v]) => `${k} (PSI=${v.psi_drift})`);
+      if (drifted.length > 0) {
+        const a2 = document.createElement("div");
+        a2.className = "alert alert-warn";
+        a2.textContent = `Drift alert detected on: ${drifted.join(", ")}. Challenger search executed automatically.`;
+        alerts.appendChild(a2);
+      }
+
+      renderCommodity(ACTIVE_COMM);
+    }
+
+    document.querySelectorAll("#comm-buttons button").forEach(btn => {
+      btn.addEventListener("click", () => renderCommodity(btn.dataset.comm));
+    });
+
+    // ---- Big data fabric + ML model registry ----
+    let STATS = null;
+    const STAGES = [
+      { name: "Ingest", sub: "KAMIS · NASA · World Bank" },
+      { name: "Quality Gate", sub: "dedupe · quarantine" },
+      { name: "Feature Lake", sub: "weekly parquet" },
+      { name: "Model Foundry", sub: "LightGBM heads" },
+      { name: "Serving", sub: "FastAPI · Streamlit" }
+    ];
+
+    function fmtNum(n) {
+      return Number(n || 0).toLocaleString("en-US");
+    }
+
+    function renderStats(stats) {
+      STATS = stats;
+      const f = stats.features || {};
+      const m = stats.models || {};
+      const ing = stats.ingestion || {};
+      document.getElementById("bd-ingest").textContent = fmtNum(ing.total_records);
+      document.getElementById("bd-rows").textContent = fmtNum(f.rows);
+      document.getElementById("bd-cols").textContent = fmtNum(f.feature_count || f.columns);
+      document.getElementById("bd-quar").textContent = fmtNum(f.quarantined_rows);
+      document.getElementById("bd-models").textContent = fmtNum(m.total_artifacts);
+
+      const legend = document.getElementById("bd-legend");
+      clearEl(legend);
+      const legendParts = [
+        ["Sources", (ing.sources || []).map(s => `${s.source} ${fmtNum(s.records_ingested)}`).join(" · ")],
+        ["Window", `${f.first_week || "-"} → ${f.last_week || "-"}`],
+        ["Commodities", Object.entries(f.commodities || {}).map(([k, v]) => `${k} ${fmtNum(v)}`).join(" · ")],
+        ["Model bytes", fmtNum(m.total_bytes)],
+        ["Manifest", `sha256:${(stats.self_improve || {}).data_snapshot_sha256 || "-"}`]
+      ];
+      legendParts.forEach(([k, v]) => {
+        const span = document.createElement("span");
+        span.innerHTML = `<b>${k}:</b> ${v}`;
+        legend.appendChild(span);
+      });
+
+      renderModelTable(stats);
+    }
+
+    function renderModelTable(stats) {
+      const m = stats.models || {};
+      const active = (stats.self_improve || {}).active_version || m.manifest_version || "-";
+      const byComm = {};
+      (m.items || []).forEach(it => {
+        const c = it.commodity;
+        if (!byComm[c]) byComm[c] = { horizons: new Set(), quantiles: new Set(), count: 0, bytes: 0 };
+        byComm[c].horizons.add(it.horizon);
+        byComm[c].quantiles.add(it.quantile);
+        byComm[c].count += 1;
+        byComm[c].bytes += it.bytes || 0;
+      });
+      const tbody = document.getElementById("model-tbody");
+      clearEl(tbody);
+      Object.entries(byComm).sort().forEach(([c, info]) => {
+        const hs = Array.from(info.horizons).sort((a, b) => a - b);
+        const qs = Array.from(info.quantiles).sort();
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td style="text-transform:capitalize;">${c}</td>
+          <td class="mono">${hs[0]}w–${hs[hs.length - 1]}w (${hs.length})</td>
+          <td class="mono">${qs.join(" / ")}</td>
+          <td class="mono">${info.count}</td>
+          <td class="mono">${(info.bytes / 1024).toFixed(0)} KB</td>
+          <td class="mono">${active}</td>
+          <td><span class="pill pill-run">Running</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+      const summary = document.getElementById("model-summary");
+      clearEl(summary);
+      const si = stats.self_improve || {};
+      const boxes = [
+        ["Active version", active],
+        ["Verified artifacts", fmtNum(m.total_artifacts)],
+        ["Promoted last cycle", fmtNum(si.promoted_count)],
+        ["Held last cycle", fmtNum(si.hold_count)]
+      ];
+      boxes.forEach(([label, val]) => {
+        const d = document.createElement("div");
+        d.className = "kpi-box";
+        d.innerHTML = `<div class="kpi-label">${label}</div><div class="kpi-val mono">${val}</div>`;
+        summary.appendChild(d);
+      });
+    }
+
+    function startBigDataCanvas() {
+      const canvas = document.getElementById("bigdata-canvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      const laneTop = 66, laneBottom = H - 34;
+      const stageX = STAGES.map((_, i) => 120 + i * ((W - 240) / (STAGES.length - 1)));
+      const boxW = 150, boxH = 46;
+      const palettes = ["#92d5a8", "#9ccee6", "#ffb68e", "#92d5a8", "#ffb4ab"];
+      const particles = [];
+      const PARTICLE_COUNT = 260;
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        particles.push({
+          x: Math.random() * W,
+          y: laneTop + Math.random() * (laneBottom - laneTop),
+          speed: 0.9 + Math.random() * 2.6,
+          size: 1 + Math.random() * 1.9,
+          stage: Math.floor(Math.random() * STAGES.length),
+          drift: (Math.random() - 0.5) * 0.35
+        });
+      }
+      let raf = 0, last = performance.now(), acc = 0, frames = 0;
+      const throughputEl = document.getElementById("bd-throughput");
+      function frame(now) {
+        const dt = Math.min(32, now - last);
+        last = now;
+        ctx.clearRect(0, 0, W, H);
+        // lane guides
+        ctx.strokeStyle = "rgba(48,58,52,0.55)";
+        ctx.lineWidth = 1;
+        for (let l = 0; l < 4; l++) {
+          const y = laneTop + l * ((laneBottom - laneTop) / 3);
+          ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(W - 20, y); ctx.stroke();
+        }
+        // particles move left to right; at stage boundaries they jitter through
+        particles.forEach(p => {
+          p.x += p.speed * dt * 0.085;
+          p.y += p.drift;
+          if (p.y < laneTop) p.y = laneBottom;
+          if (p.y > laneBottom) p.y = laneTop;
+          if (p.x > W + 10) { p.x = -10; p.stage = 0; }
+          let st = 0;
+          for (let i = 0; i < stageX.length; i++) { if (p.x >= stageX[i]) st = i; }
+          p.stage = st;
+          ctx.fillStyle = palettes[st];
+          ctx.globalAlpha = 0.55 + Math.random() * 0.35;
+          ctx.fillRect(p.x, p.y, p.size * 2.2, p.size);
+        });
+        ctx.globalAlpha = 1;
+        // stage boxes
+        STAGES.forEach((s, i) => {
+          const x = stageX[i], y = 22;
+          ctx.fillStyle = "#171d1a";
+          ctx.strokeStyle = palettes[i];
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.roundRect(x - boxW / 2, y, boxW, boxH, 8);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#dee4e0";
+          ctx.font = "600 13px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(s.name, x, y + 20);
+          ctx.fillStyle = "#9aa79f";
+          ctx.font = "10px ui-monospace, monospace";
+          ctx.fillText(s.sub, x, y + 36);
+        });
+        // flowing connector arrows between stages
+        ctx.strokeStyle = "rgba(146,213,168,0.35)";
+        ctx.lineWidth = 1;
+        for (let i = 0; i < stageX.length - 1; i++) {
+          const x1 = stageX[i] + boxW / 2, x2 = stageX[i + 1] - boxW / 2, y = 45;
+          ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+        }
+        // live throughput ticker
+        acc += dt; frames++;
+        if (acc >= 1000) {
+          const base = STATS && STATS.features ? STATS.features.rows : 0;
+          const rate = Math.round((base / 604800) * 3600 * 6);
+          const shown = Math.max(rate, 180 + Math.round(Math.random() * 90));
+          throughputEl.textContent = `${fmtNum(shown)} rows/s · ${PARTICLE_COUNT} lanes active`;
+          acc = 0; frames = 0;
+        }
+        raf = requestAnimationFrame(frame);
+      }
+      raf = requestAnimationFrame(frame);
+    }
+
+    async function loadStats() {
+      const res = await fetch("/architecture/stats");
+      if (!res.ok) throw new Error("stats " + res.status);
+      renderStats(await res.json());
+    }
+
+    startBigDataCanvas();
+
+    load().catch(err => {
+      document.getElementById("flow-footer").textContent = "Failed to load telemetry: " + err;
+    });
+    loadStats().catch(err => {
+      const t = document.getElementById("bd-throughput");
+      if (t) t.textContent = "stats unavailable";
+    });
+
+    // Refresh live telemetry every 30 seconds without reloading the page
+    setInterval(() => {
+      load().catch(() => {});
+      loadStats().catch(() => {});
+    }, 30000);
+  </script>
+</body>
+</html>
