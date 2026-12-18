@@ -29,6 +29,12 @@ jobs:
       - name: Dependency audit (pip-audit)
         run: pip-audit -r requirements.txt
       - name: Unit and security tests (pytest)
-        run: pytest
+        run: pytest --tb=short 2>&1 | tee pytest.log
+      - name: Publish pytest failure summary
+        if: failure()
+        run: |
+          if [ -f pytest.log ]; then
+            { echo '```'; tail -n 80 pytest.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Generate CycloneDX SBOM
         run: cyclonedx-py environment --output-format JSON -o sbom.cdx.json
