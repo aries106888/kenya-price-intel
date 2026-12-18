@@ -1,0 +1,3 @@
+# Keep signed model artifacts byte-exact across platforms (manifest SHA-256 checks)
+models/**/*.txt -text
+*.parquet binary
