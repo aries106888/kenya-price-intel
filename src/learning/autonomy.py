@@ -12,6 +12,7 @@ Runs with no human input:
 from __future__ import annotations
 
 import json
+import logging
 import math
 from datetime import UTC, datetime
 from pathlib import Path
@@ -36,6 +37,7 @@ MANIFEST_PATH = Path("models/manifest.json")
 BACKUP_MANIFEST_PATH = Path("models/previous_manifest.json")
 AUTONOMY_REPORT_PATH = Path("reports/autonomy_status.json")
 HORIZONS = tuple(range(1, 9))
+logger = logging.getLogger(__name__)
 
 
 def validate_forecast_output(
@@ -198,8 +200,8 @@ def run_model_health_check(
                         f"bad_artifacts={len(report['bad_artifacts'])}"
                     ),
                 )
-        except Exception:  # noqa: BLE001, S110
-            pass
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("audit log write failed: %s", type(exc).__name__)
     return report
 
 
