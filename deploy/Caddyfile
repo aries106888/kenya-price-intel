@@ -1,0 +1,24 @@
+# Caddy reverse proxy configuration (TLS 1.2+, HTTP->HTTPS redirect, security headers)
+# Replace price-intel.example.co.ke with your real domain in production.
+# Consider placing a DDoS/WAF layer (such as Cloudflare) in front for public traffic.
+
+price-intel.example.co.ke {
+    tls {
+        protocols tls1.2 tls1.3
+    }
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "geolocation=(), microphone=(), camera=()"
+        -Server
+    }
+
+    request_body {
+        max_size 256KB
+    }
+
+    reverse_proxy api:8000
+}

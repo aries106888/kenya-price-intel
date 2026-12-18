@@ -1,0 +1,45 @@
+# Configurable commodities for tracking, forecasting, and alerts
+commodities:
+  maize:
+    canonical_name: maize
+    display_en: Maize (Dry)
+    display_sw: Mahindi Makavu
+    aliases:
+      - dry maize
+      - maize
+      - white maize
+      - maize (white)
+      - dry white maize
+    default_bag_kg: 90
+    plausible_kes_per_kg:
+      min: 15.0
+      max: 250.0
+  beans:
+    canonical_name: beans
+    display_en: Beans (Dry)
+    display_sw: Maharagwe
+    aliases:
+      - beans
+      - dry beans
+      - beans rosecoco
+      - beans (rosecoco)
+      - rosecoco
+      - canadian wonder
+      - mwitemania
+    default_bag_kg: 90
+    plausible_kes_per_kg:
+      min: 40.0
+      max: 450.0
+  potatoes:
+    canonical_name: potatoes
+    display_en: Irish Potatoes
+    display_sw: Viazi
+    aliases:
+      - potatoes
+      - irish potatoes
+      - shangi
+      - potatoes (irish)
+    default_bag_kg: 50
+    plausible_kes_per_kg:
+      min: 15.0
+      max: 300.0

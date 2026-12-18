@@ -1,0 +1,77 @@
+# Major Kenyan market counties with representative coordinates for NASA POWER weather
+counties:
+  nairobi:
+    name: Nairobi
+    lat: -1.2864
+    lon: 36.8172
+    major_markets: ["Wakulima", "Gikomba", "Kangemi", "Muthurwa"]
+  mombasa:
+    name: Mombasa
+    lat: -4.0435
+    lon: 39.6682
+    major_markets: ["Kongowea"]
+  kisumu:
+    name: Kisumu
+    lat: -0.0917
+    lon: 34.7680
+    major_markets: ["Kibuye", "Jubilee"]
+  nakuru:
+    name: Nakuru
+    lat: -0.3031
+    lon: 36.0800
+    major_markets: ["Wakulima Nakuru", "Top Market"]
+  uasin_gishu:
+    name: Uasin Gishu
+    lat: 0.5143
+    lon: 35.2698
+    major_markets: ["Eldoret Municipal"]
+  trans_nzoia:
+    name: Trans Nzoia
+    lat: 1.0157
+    lon: 35.0062
+    major_markets: ["Kitale"]
+  kiambu:
+    name: Kiambu
+    lat: -1.1714
+    lon: 36.8356
+    major_markets: ["Thika", "Limuru", "Kiambu"]
+  machakos:
+    name: Machakos
+    lat: -1.5177
+    lon: 37.2634
+    major_markets: ["Machakos"]
+  meru:
+    name: Meru
+    lat: 0.0463
+    lon: 37.6559
+    major_markets: ["Gakoromone"]
+  nyeri:
+    name: Nyeri
+    lat: -0.4197
+    lon: 36.9476
+    major_markets: ["Karatina", "Nyeri"]
+  kakamega:
+    name: Kakamega
+    lat: 0.2827
+    lon: 34.7519
+    major_markets: ["Kakamega"]
+  kisii:
+    name: Kisii
+    lat: -0.6817
+    lon: 34.7667
+    major_markets: ["Daraja Mbili"]
+  kilifi:
+    name: Kilifi
+    lat: -3.6305
+    lon: 39.8499
+    major_markets: ["Malindi", "Kilifi"]
+  garissa:
+    name: Garissa
+    lat: -0.4536
+    lon: 39.6401
+    major_markets: ["Garissa"]
+  turkana:
+    name: Turkana
+    lat: 3.1167
+    lon: 35.5966
+    major_markets: ["Lodwar"]

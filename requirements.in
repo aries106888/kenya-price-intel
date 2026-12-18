@@ -1,0 +1,42 @@
+# Core data & ML
+pandas>=2.2.0
+numpy>=2.1.0
+scikit-learn>=1.6.0
+lightgbm>=4.5.0
+statsmodels>=0.14.0
+
+# Scraping & parsing
+requests>=2.32.0
+beautifulsoup4>=4.12.0
+lxml>=5.3.0
+defusedxml>=0.7.1
+pyyaml>=6.0.2
+
+# API, DB & scheduling
+fastapi>=0.115.0
+uvicorn>=0.34.0
+pydantic>=2.10.0
+pydantic-settings>=2.8.0
+sqlalchemy>=2.0.36
+alembic>=1.14.0
+apscheduler>=3.10.0
+httpx>=0.28.0
+
+# Dashboard
+streamlit>=1.42.0
+
+# Security & auth
+argon2-cffi>=23.1.0
+cryptography>=44.0.0
+pyotp>=2.9.0
+
+# Testing, linting & security scanning
+pytest>=8.3.0
+ruff>=0.9.0
+mypy>=1.14.0
+bandit>=1.8.0
+pip-audit>=2.7.0
+detect-secrets>=1.5.0
+pre-commit>=4.1.0
+cyclonedx-bom>=5.1.0
+schemathesis>=3.39.0

@@ -1,0 +1,43 @@
+# Secrets and environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# Data and models (real data and signed models are stored outside git or managed via artifacts)
+data/raw/*
+data/processed/*
+data/backups/
+data/locks/
+data/*.db
+data/*.sqlite*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+models/*.txt
+models/*.json
+models/*.pkl
+models/v*/
+!models/.gitkeep
+
+# Reports and logs
+logs/
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

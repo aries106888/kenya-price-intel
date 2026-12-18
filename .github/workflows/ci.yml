@@ -1,0 +1,34 @@
+name: CI Security and Quality Pipeline
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install hash-pinned dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --require-hashes -r requirements.txt
+      - name: Lint and security rules (ruff)
+        run: ruff check src tests dashboard scripts
+      - name: Type check (mypy)
+        run: mypy src
+      - name: SAST (bandit)
+        run: bandit -c pyproject.toml -r src dashboard scripts
+      - name: Secret scan (detect-secrets)
+        run: detect-secrets-hook --baseline .secrets.baseline $(git ls-files)
+      - name: Dependency audit (pip-audit)
+        run: pip-audit -r requirements.txt
+      - name: Unit and security tests (pytest)
+        run: pytest
+      - name: Generate CycloneDX SBOM
+        run: cyclonedx-py environment --output-format JSON -o sbom.cdx.json
